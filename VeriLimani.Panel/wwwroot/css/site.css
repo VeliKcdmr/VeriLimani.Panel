@@ -248,4 +248,265 @@ body {
     .topbar {
         padding: 0 15px;
     }
+
+
 }
+
+
+/* =========================================
+   VERİLİMANI - YÖNETİM ANA EKRANI
+   ========================================= */
+
+/* Karşılama alanı */
+.welcome-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+    gap: 15px;
+}
+
+    .welcome-section h2 {
+        font-size: 23px;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .welcome-section p {
+        color: #94a3b8;
+        font-size: 13px;
+        margin: 0;
+    }
+
+.welcome-date {
+    background: white;
+    border: 1px solid #e5e7eb;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* İstatistik kartları */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 22px;
+    transition: 0.2s;
+}
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+
+.stat-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+    .stat-icon.blue,
+    .activity-icon.blue {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+
+    .stat-icon.green,
+    .activity-icon.green {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+
+    .stat-icon.purple,
+    .activity-icon.purple {
+        background: #f3e8ff;
+        color: #9333ea;
+    }
+
+    .stat-icon.orange {
+        background: #ffedd5;
+        color: #ea580c;
+    }
+
+.stat-label {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 7px;
+}
+
+.stat-value {
+    font-size: 29px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.stat-description {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 5px;
+}
+
+/* Alt panel yerleşimi */
+.dashboard-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.dashboard-panel {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 22px;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+    .panel-heading h3 {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .panel-heading p {
+        color: #94a3b8;
+        font-size: 11px;
+        margin: 5px 0 0;
+    }
+
+.panel-badge {
+    background: #fef3c7;
+    color: #92400e;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 10px;
+}
+
+/* Sunucu listesi */
+.server-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+    .server-item:last-child {
+        border-bottom: none;
+    }
+
+.server-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+    .server-info strong,
+    .activity-item strong {
+        display: block;
+        font-size: 12px;
+    }
+
+    .server-info small,
+    .activity-item small {
+        display: block;
+        font-size: 10px;
+        color: #94a3b8;
+        margin-top: 4px;
+    }
+
+.server-status {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+    .server-status.online {
+        background: #22c55e;
+    }
+
+.server-label {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.online-text {
+    color: #16a34a;
+}
+
+/* Aktivite listesi */
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+.activity-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Bilgilendirme alanı */
+.dashboard-notice {
+    margin-top: 20px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+/* Küçük ekran uyumluluğu */
+@media (max-width: 1100px) {
+    .dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-bottom {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-section {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+

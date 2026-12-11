@@ -1,8 +1,141 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Genel Bakış";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Sayfa karşılama alanı -->
+<div class="welcome-section">
+    <div>
+        <h2>Hoş geldiniz, Yönetici 👋</h2>
+        <p>VeriLimanı hosting altyapınızın genel durumunu buradan takip edebilirsiniz.</p>
+    </div>
+    <div class="welcome-date">
+        @DateTime.Now.ToString("dd MMMM yyyy")
+    </div>
+</div>
+
+<!-- İstatistik kartları -->
+<div class="dashboard-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">♙</div>
+        <div class="stat-label">Toplam Müşteri</div>
+        <div class="stat-value">128</div>
+        <div class="stat-description">Kayıtlı müşteri</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">▤</div>
+        <div class="stat-label">Hosting Hizmetleri</div>
+        <div class="stat-value">186</div>
+        <div class="stat-description">Aktif hizmet</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">▣</div>
+        <div class="stat-label">Toplam Sunucu</div>
+        <div class="stat-value">6</div>
+        <div class="stat-description">Tanımlı sunucu</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">◎</div>
+        <div class="stat-label">Domain Sayısı</div>
+        <div class="stat-value">214</div>
+        <div class="stat-description">Kayıtlı domain</div>
+    </div>
+
+</div>
+
+<!-- Alt bölüm -->
+<div class="dashboard-bottom">
+
+    <!-- Sunucu durumları -->
+    <div class="dashboard-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Sunucu Durumları</h3>
+                <p>Hosting altyapısı</p>
+            </div>
+            <span class="panel-badge">Örnek veri</span>
+        </div>
+
+        <div class="server-item">
+            <div class="server-info">
+                <span class="server-status online"></span>
+                <div>
+                    <strong>Linux Hosting</strong>
+                    <small>ISPConfig</small>
+                </div>
+            </div>
+            <span class="server-label online-text">Çalışıyor</span>
+        </div>
+
+        <div class="server-item">
+            <div class="server-info">
+                <span class="server-status online"></span>
+                <div>
+                    <strong>Windows Hosting</strong>
+                    <small>SolidCP</small>
+                </div>
+            </div>
+            <span class="server-label online-text">Çalışıyor</span>
+        </div>
+
+        <div class="server-item">
+            <div class="server-info">
+                <span class="server-status online"></span>
+                <div>
+                    <strong>Proxmox Cluster</strong>
+                    <small>3 Node</small>
+                </div>
+            </div>
+            <span class="server-label online-text">Tanımlı</span>
+        </div>
+
+    </div>
+
+    <!-- Sistem aktiviteleri -->
+    <div class="dashboard-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Son Aktiviteler</h3>
+                <p>Sistem hareketleri</p>
+            </div>
+        </div>
+
+        <div class="activity-item">
+            <div class="activity-icon blue">♙</div>
+            <div>
+                <strong>Müşteri yönetimi</strong>
+                <small>Aktivite alanı hazırlandı</small>
+            </div>
+        </div>
+
+        <div class="activity-item">
+            <div class="activity-icon green">▤</div>
+            <div>
+                <strong>Hosting yönetimi</strong>
+                <small>Modül alanı hazırlandı</small>
+            </div>
+        </div>
+
+        <div class="activity-item">
+            <div class="activity-icon purple">▣</div>
+            <div>
+                <strong>Sunucu yönetimi</strong>
+                <small>Modül alanı hazırlandı</small>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Bilgilendirme -->
+<div class="dashboard-notice">
+    <strong>Bilgilendirme:</strong>
+    Bu ekrandaki istatistikler geliştirme amacıyla kullanılan örnek verilerdir.
+    Gerçek sistem verileri henüz bağlanmamıştır.
 </div>
