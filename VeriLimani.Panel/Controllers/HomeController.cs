@@ -1,25 +1,42 @@
+
 using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics;
-using VeriLimani.Panel.Models;
+using VeriLimani.Panel.Data;
 
 namespace VeriLimani.Panel.Controllers
 {
     public class HomeController : Controller
     {
+        private readonly DatabaseConnectionCheck _connectionCheck;
+
+        public HomeController(DatabaseConnectionCheck connectionCheck)
+        {
+            _connectionCheck = connectionCheck;
+        }
+
+        // Ana dashboard sayfasını açar
         public IActionResult Index()
         {
             return View();
         }
 
-        public IActionResult Privacy()
+        // SQL Server bağlantısını kontrol eder
+        public async Task<IActionResult> DatabaseTest()
         {
-            return View();
-        }
+            try
+            {
+                bool connected = await _connectionCheck.CheckConnectionAsync();
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+                if (connected)
+                {
+                    return Content("SQL Server bağlantısı başarılı.");
+                }
+
+                return Content("SQL Server bağlantısı kurulamadı.");
+            }
+            catch (Exception ex)
+            {
+                return Content($"Bağlantı hatası: {ex.Message}");
+            }
         }
     }
 }

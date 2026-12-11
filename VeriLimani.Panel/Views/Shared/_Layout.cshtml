@@ -1,8 +1,7 @@
 ﻿@{
-    // Sayfa başlığı belirtilmemişse varsayılan başlığı kullan.
+    // Sayfa başlığı belirtilmemişse varsayılan başlığı kullan
     var sayfaBasligi = ViewData["Title"] ?? "Yönetim Paneli";
 }
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -15,16 +14,13 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 
     <!-- VeriLimanı özel tasarım dosyası -->
-    <link rel="stylesheet" href="~/css/site.css" />
-
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-
     <div class="panel-wrapper">
 
         <!-- SOL MENÜ -->
         <aside class="sidebar">
-
             <div class="sidebar-brand">
                 <div class="brand-icon">V</div>
                 <div>
@@ -36,64 +32,28 @@
             <div class="sidebar-section-title">ANA MENÜ</div>
 
             <nav class="sidebar-menu">
-
-                <a asp-controller="Home" asp-action="Index"
-                   class="menu-item active">
+                <a asp-controller="Home" asp-action="Index" class="menu-item active">
                     <span class="menu-icon">▦</span>
                     <span>Genel Bakış</span>
                 </a>
 
                 <div class="sidebar-section-title">YÖNETİM</div>
 
-                <a href="#" class="menu-item">
-                    <span class="menu-icon">♙</span>
-                    <span>Müşteriler</span>
-                </a>
-
-                <a href="#" class="menu-item">
-                    <span class="menu-icon">▤</span>
-                    <span>Hosting Hizmetleri</span>
-                </a>
-
-                <a href="#" class="menu-item">
-                    <span class="menu-icon">▣</span>
-                    <span>Sunucular</span>
-                </a>
-
-                <a href="#" class="menu-item">
-                    <span class="menu-icon">◎</span>
-                    <span>Domain Yönetimi</span>
-                </a>
-
-                <a href="#" class="menu-item">
-                    <span class="menu-icon">◇</span>
-                    <span>DNS Yönetimi</span>
-                </a>
+                <a href="#" class="menu-item"><span class="menu-icon">♙</span><span>Müşteriler</span></a>
+                <a href="#" class="menu-item"><span class="menu-icon">▤</span><span>Hosting Hizmetleri</span></a>
+                <a href="#" class="menu-item"><span class="menu-icon">▣</span><span>Sunucular</span></a>
+                <a href="#" class="menu-item"><span class="menu-icon">◎</span><span>Domain Yönetimi</span></a>
+                <a href="#" class="menu-item"><span class="menu-icon">◇</span><span>DNS Yönetimi</span></a>
 
                 <div class="sidebar-section-title">FİNANS</div>
 
-                <a href="#" class="menu-item">
-                    <span class="menu-icon">₺</span>
-                    <span>Faturalar</span>
-                </a>
-
-                <a href="#" class="menu-item">
-                    <span class="menu-icon">▧</span>
-                    <span>Ödemeler</span>
-                </a>
+                <a href="#" class="menu-item"><span class="menu-icon">₺</span><span>Faturalar</span></a>
+                <a href="#" class="menu-item"><span class="menu-icon">▧</span><span>Ödemeler</span></a>
 
                 <div class="sidebar-section-title">SİSTEM</div>
 
-                <a href="#" class="menu-item">
-                    <span class="menu-icon">⚙</span>
-                    <span>Entegrasyonlar</span>
-                </a>
-
-                <a href="#" class="menu-item">
-                    <span class="menu-icon">⚙</span>
-                    <span>Ayarlar</span>
-                </a>
-
+                <a href="#" class="menu-item"><span class="menu-icon">⚙</span><span>Entegrasyonlar</span></a>
+                <a href="#" class="menu-item"><span class="menu-icon">⚙</span><span>Ayarlar</span></a>
             </nav>
 
             <div class="sidebar-footer">
@@ -101,20 +61,14 @@
                 Sistem arayüzü hazır
                 <div class="version-text">VeriLimanı v1.0</div>
             </div>
-
         </aside>
 
         <!-- ANA İÇERİK -->
         <main class="main-content">
-
-            <!-- ÜST BAŞLIK -->
             <header class="topbar">
-
                 <div>
                     <div class="topbar-title">Yönetim Paneli</div>
-                    <div class="topbar-subtitle">
-                        VeriLimanı Hosting Yönetim Sistemi
-                    </div>
+                    <div class="topbar-subtitle">VeriLimanı Hosting Yönetim Sistemi</div>
                 </div>
 
                 <div class="topbar-right">
@@ -124,29 +78,19 @@
                         <span>Sistem Yöneticisi</span>
                     </div>
                 </div>
-
             </header>
 
-            <!-- SAYFA İÇERİĞİ -->
             <section class="page-content">
-
                 @RenderBody()
-
             </section>
 
-            <!-- ALT BİLGİ -->
             <footer class="panel-footer">
                 © @DateTime.Now.Year VeriLimanı - Hosting Yönetim Platformu
             </footer>
-
         </main>
-
     </div>
 
-    <!-- JavaScript dosyaları -->
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-
     @await RenderSectionAsync("Scripts", required: false)
-
 </body>
 </html>
