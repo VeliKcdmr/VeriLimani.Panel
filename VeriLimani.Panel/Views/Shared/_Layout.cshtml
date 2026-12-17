@@ -39,7 +39,10 @@
 
                 <div class="sidebar-section-title">YÖNETİM</div>
 
-                <a href="#" class="menu-item"><span class="menu-icon">♙</span><span>Müşteriler</span></a>
+                <a asp-controller="Customers" asp-action="Index" class="menu-item">
+                    <span class="menu-icon">♙</span>
+                    <span>Müşteriler</span>
+                </a>
                 <a href="#" class="menu-item"><span class="menu-icon">▤</span><span>Hosting Hizmetleri</span></a>
                 <a href="#" class="menu-item"><span class="menu-icon">▣</span><span>Sunucular</span></a>
                 <a href="#" class="menu-item"><span class="menu-icon">◎</span><span>Domain Yönetimi</span></a>
@@ -72,11 +75,21 @@
                 </div>
 
                 <div class="topbar-right">
-                    <div class="admin-avatar">Y</div>
+                    <div class="admin-avatar">
+                        @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "Y")
+                    </div>
+
                     <div class="admin-info">
                         <strong>Yönetici</strong>
-                        <span>Sistem Yöneticisi</span>
+                        <span>@User.Identity?.Name</span>
                     </div>
+
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger btn-sm ms-3">
+                            Çıkış Yap
+                        </button>
+                    </form>
                 </div>
             </header>
 

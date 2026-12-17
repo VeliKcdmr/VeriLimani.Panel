@@ -1,0 +1,125 @@
+﻿@model VeriLimani.Panel.Models.Customer
+
+@{
+    ViewData["Title"] = "Müşteri Detayları";
+
+    string customerName = Model.CustomerType == "Individual"
+        ? $"{Model.FirstName} {Model.LastName}"
+        : Model.CompanyName ?? "Belirtilmemiş";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Müşteri Detayları</h2>
+        <p class="text-muted mb-0">Müşterinin kayıtlı bilgileri.</p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-primary">
+            <i class="bi bi-pencil-square"></i> Düzenle
+        </a>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Listeye Dön
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="mb-1">@customerName</h4>
+                <span class="text-muted">@Model.CustomerNumber</span>
+            </div>
+
+            @if (Model.IsActive)
+            {
+                <span class="badge bg-success">Aktif</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary">Pasif</span>
+            }
+        </div>
+
+        <hr />
+
+        <h5 class="mb-3">Genel Bilgiler</h5>
+
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <small class="text-muted">Müşteri Numarası</small>
+                <div class="fw-semibold">@Model.CustomerNumber</div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <small class="text-muted">Müşteri Türü</small>
+                <div class="fw-semibold">
+                    @(Model.CustomerType == "Individual" ? "Bireysel" : "Kurumsal")
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <small class="text-muted">Kayıt Tarihi</small>
+                <div class="fw-semibold">
+                    @Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                </div>
+            </div>
+        </div>
+
+        <hr />
+
+        <h5 class="mb-3">İletişim Bilgileri</h5>
+
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <small class="text-muted">E-posta</small>
+                <div class="fw-semibold">@(Model.User?.Email ?? "-")</div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <small class="text-muted">Telefon</small>
+                <div class="fw-semibold">@(Model.PhoneNumber ?? "-")</div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <small class="text-muted">Şehir</small>
+                <div class="fw-semibold">@(Model.City ?? "-")</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <small class="text-muted">Adres</small>
+                <div class="fw-semibold">@(Model.Address ?? "-")</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <small class="text-muted">Ülke</small>
+                <div class="fw-semibold">@(Model.Country ?? "-")</div>
+            </div>
+        </div>
+
+        @if (Model.CustomerType == "Company")
+        {
+            <hr />
+
+            <h5 class="mb-3">Vergi Bilgileri</h5>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <small class="text-muted">Vergi Dairesi</small>
+                    <div class="fw-semibold">@(Model.TaxOffice ?? "-")</div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <small class="text-muted">Vergi Numarası</small>
+                    <div class="fw-semibold">@(Model.TaxNumber ?? "-")</div>
+                </div>
+            </div>
+        }
+
+    </div>
+</div>
