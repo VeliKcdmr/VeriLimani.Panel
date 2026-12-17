@@ -7,9 +7,6 @@ var builder = WebApplication.CreateBuilder(args);
 // MVC servislerini uygulamaya ekliyoruz
 builder.Services.AddControllersWithViews();
 
-// Veritabanı bağlantı kontrol servisini kaydediyoruz
-builder.Services.AddScoped<DatabaseConnectionCheck>();
-
 // SQL Server veritabanı bağlantısını yapılandırıyoruz
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
