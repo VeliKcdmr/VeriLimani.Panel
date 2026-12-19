@@ -1,4 +1,5 @@
 ﻿
+using System.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -15,10 +16,14 @@ namespace VeriLimani.Panel.Controllers
     public class CustomersController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly ILogger<CustomersController> _logger;
 
-        public CustomersController(ApplicationDbContext context)
+        public CustomersController(
+            ApplicationDbContext context,
+            ILogger<CustomersController> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         // Müşterileri listeler ve arama işlemini gerçekleştirir
@@ -114,48 +119,55 @@ namespace VeriLimani.Panel.Controllers
                 return View(model);
             }
 
-            // Yeni kullanıcı hesabını oluşturur
-            var user = new IdentityUser
-            {
-                UserName = model.Email,
-                Email = model.Email,
-                PhoneNumber = model.PhoneNumber,
-                EmailConfirmed = false
-            };
-
-            var userResult = await userManager.CreateAsync(user, model.Password);
-
-            if (!userResult.Succeeded)
-            {
-                foreach (var error in userResult.Errors)
-                    ModelState.AddModelError(string.Empty, error.Description);
-
-                return View(model);
-            }
-
-            // Kullanıcıya müşteri rolünü atar
-            var roleResult = await userManager.AddToRoleAsync(user, UserRoles.Customer);
-
-            if (!roleResult.Succeeded)
-            {
-                await userManager.DeleteAsync(user);
-
-                ModelState.AddModelError(string.Empty,
-                    "Müşteri rolü atanamadı. Kullanıcı hesabı oluşturulamadı.");
-
-                return View(model);
-            }
+            // Identity ve müşteri kayıtlarını tek veritabanı işlemi içinde tutuyoruz.
+            // UserManager aynı ApplicationDbContext kapsamını kullandığı için bu işlem
+            // kullanıcı, rol, sayaç ve müşteri kayıtlarını birlikte geri alabilir.
+            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
             try
             {
-                // Otomatik müşteri numarası üretir
+                // Yeni kullanıcı hesabını oluşturuyoruz.
+                var user = new IdentityUser
+                {
+                    UserName = model.Email,
+                    Email = model.Email,
+                    PhoneNumber = model.PhoneNumber,
+                    EmailConfirmed = false
+                };
+
+                var userResult = await userManager.CreateAsync(user, model.Password);
+
+                if (!userResult.Succeeded)
+                {
+                    await transaction.RollbackAsync();
+
+                    foreach (var error in userResult.Errors)
+                        ModelState.AddModelError(string.Empty, error.Description);
+
+                    return View(model);
+                }
+
+                // Kullanıcıya müşteri rolünü atıyoruz.
+                var roleResult = await userManager.AddToRoleAsync(user, UserRoles.Customer);
+
+                if (!roleResult.Succeeded)
+                {
+                    await transaction.RollbackAsync();
+
+                    foreach (var error in roleResult.Errors)
+                        ModelState.AddModelError(string.Empty, error.Description);
+
+                    return View(model);
+                }
+
+                // Müşteri numarasını aynı işlem içindeki sayaç üzerinden üretiyoruz.
                 var numberService = HttpContext.RequestServices
                     .GetRequiredService<CustomerNumberService>();
 
                 string customerNumber = await numberService.GenerateNumberAsync(
                     model.CustomerType);
 
-                // Müşteri kaydını hazırlar
+                // Müşteri kaydını hazırlıyoruz.
                 var customer = new Customer
                 {
                     CustomerNumber = customerNumber,
@@ -177,15 +189,21 @@ namespace VeriLimani.Panel.Controllers
                 _context.Customers.Add(customer);
                 await _context.SaveChangesAsync();
 
+                // Bütün kayıtlar başarılıysa işlemi kalıcı hale getiriyoruz.
+                await transaction.CommitAsync();
+
                 TempData["SuccessMessage"] =
                     $"Müşteri başarıyla oluşturuldu. Müşteri numarası: {customerNumber}";
 
                 return RedirectToAction(nameof(Index));
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                // Müşteri kaydı başarısız olursa kullanıcı hesabını da siler
-                await userManager.DeleteAsync(user);
+                // Teknik ayrıntıyı yalnızca sunucu loguna yazıyoruz.
+                _logger.LogError(exception, "Yeni müşteri oluşturulurken işlem geri alındı.");
+
+                // İşlem tamamlanmadıysa kullanıcı, rol, sayaç ve müşteri değişiklikleri geri alınır.
+                await transaction.RollbackAsync();
 
                 ModelState.AddModelError(string.Empty,
                     "Müşteri kaydı oluşturulurken bir hata meydana geldi.");
