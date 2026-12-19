@@ -1,28 +1,65 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using VeriLimani.Panel.Data;
 using VeriLimani.Panel.Models;
+using VeriLimani.Panel.ViewModels;
 
 namespace VeriLimani.Panel.Controllers
 {
     [Authorize(Roles = "Admin")]
     public class HomeController : Controller
     {
+        private readonly ApplicationDbContext _context;
         private readonly DatabaseConnectionCheck _connectionCheck;
         private readonly ILogger<HomeController> _logger;
 
         public HomeController(
+            ApplicationDbContext context,
             DatabaseConnectionCheck connectionCheck,
             ILogger<HomeController> logger)
         {
+            _context = context;
             _connectionCheck = connectionCheck;
             _logger = logger;
         }
 
-        // Ana dashboard sayfasını açar.
-        public IActionResult Index()
+        // Ana dashboard sayfasını veritabanındaki güncel müşteri bilgileriyle açar.
+        public async Task<IActionResult> Index()
         {
-            return View();
+            // Ay başlangıcını UTC olarak hesaplıyoruz; CreatedAt alanı UTC tutuluyor.
+            var now = DateTime.UtcNow;
+            var monthStart = new DateTime(
+                now.Year,
+                now.Month,
+                1,
+                0,
+                0,
+                0,
+                DateTimeKind.Utc
+            );
+
+            // Dashboard kartlarında yalnızca veritabanında gerçekten bulunan müşteri verilerini gösteriyoruz.
+            var viewModel = new DashboardViewModel
+            {
+                TotalCustomers = await _context.Customers
+                    .AsNoTracking()
+                    .CountAsync(),
+
+                ActiveCustomers = await _context.Customers
+                    .AsNoTracking()
+                    .CountAsync(customer => customer.IsActive),
+
+                InactiveCustomers = await _context.Customers
+                    .AsNoTracking()
+                    .CountAsync(customer => !customer.IsActive),
+
+                CustomersThisMonth = await _context.Customers
+                    .AsNoTracking()
+                    .CountAsync(customer => customer.CreatedAt >= monthStart)
+            };
+
+            return View(viewModel);
         }
 
         // SQL Server bağlantısını kontrol eder.

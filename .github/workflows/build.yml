@@ -12,6 +12,7 @@ on:
       - feature/phase3-integration-hardening
       - feature/phase4-data-integrity
       - feature/phase5-customer-pagination
+      - feature/phase5-dashboard-live-data
 
 jobs:
   build:
