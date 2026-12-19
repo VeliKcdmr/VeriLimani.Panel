@@ -34,6 +34,13 @@ namespace VeriLimani.Panel.Data
                 .HasIndex(c => c.UserId)
                 .IsUnique();
 
+            // SolidCP kullanıcı kimliği yalnızca bir yerel müşteriye bağlanabilir.
+            // NULL değerler filtreli indeks sayesinde birden fazla müşteride bulunabilir.
+            builder.Entity<Customer>()
+                .HasIndex(c => c.SolidCpUserId)
+                .IsUnique()
+                .HasFilter("[SolidCpUserId] IS NOT NULL");
+
             // Müşteri ile kullanıcı arasında bire bir ilişki
             builder.Entity<Customer>()
                 .HasOne(c => c.User)
