@@ -23,7 +23,14 @@
     <div class="card">
         <div class="card-body">
 
-            @if (Model == null || !Model.Any())
+            @if (ViewBag.ErrorMessage != null)
+            {
+                // Servis hatasını teknik ayrıntı vermeden gösterir.
+                <div class="alert alert-danger">
+                    @ViewBag.ErrorMessage
+                </div>
+            }
+            else if (Model == null || !Model.Any())
             {
                 // Kullanıcı bulunamadığında bilgilendirme gösterir.
                 <div class="alert alert-info">
