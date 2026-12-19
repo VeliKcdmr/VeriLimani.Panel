@@ -8,6 +8,7 @@ Bu belge, uygulamanın veritabanı migration'larını, ilk sistem rollerini ve i
 - SQL Server veritabanı oluşturulmuş ve uygulamanın kullanacağı hesaba gerekli yetkiler verilmiş olmalıdır.
 - Gerçek bağlantı ve yönetici parolaları kaynak koduna veya Git deposuna yazılmamalıdır.
 - Production ortamında ASPNETCORE_ENVIRONMENT=Production kullanılmalıdır.
+- Proje dosyasında UserSecretsId zaten tanımlıdır; yeniden başlatmaya gerek yoktur.
 
 ## Yapılandırma
 
@@ -28,9 +29,6 @@ Ortam değişkenlerinde çift alt çizgi kullanılır:
 Development ortamında proje klasöründe aşağıdaki komutlar kullanılabilir. Gerçek değerleri terminale yazarken ekran paylaşımına veya kayda girmediğinden emin olun:
 
 ~~~powershell
-# User Secrets deposunu etkinleştirir.
-dotnet user-secrets init
-
 # SQL Server bağlantısını güvenli yerel Secret Manager'a kaydeder.
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<SQL_SERVER_CONNECTION_STRING>"
 
