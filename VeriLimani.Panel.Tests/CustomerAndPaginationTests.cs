@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
 using VeriLimani.Panel.Data;
@@ -76,6 +77,42 @@ namespace VeriLimani.Panel.Tests
             await Assert.ThrowsAsync<ArgumentException>(
                 () => service.GenerateNumberAsync("Invalid")
             );
+        }
+
+        [Fact]
+        public async Task GenerateNumberAsync_WhenOuterTransactionRollsBack_DoesNotConsumeNumber()
+        {
+            // Arrange: Gerçek ilişkisel işlem davranışını SQLite bellek veritabanında hazırlar.
+            await using var connection = new SqliteConnection("Data Source=:memory:");
+            await connection.OpenAsync();
+
+            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseSqlite(connection)
+                .Options;
+
+            await using (var context = new ApplicationDbContext(options))
+            {
+                // Identity tabloları ve sayaç başlangıç verileri dahil şemayı oluşturur.
+                await context.Database.EnsureCreatedAsync();
+
+                var service = new CustomerNumberService(context);
+
+                // Act: Sayaç değerini dış transaction içinde artırıp işlemi geri alır.
+                await using var transaction = await context.Database.BeginTransactionAsync();
+                var generatedNumber = await service.GenerateNumberAsync("Individual");
+                await transaction.RollbackAsync();
+
+                // Assert: Üretilen numara beklenen biçimdedir.
+                Assert.Equal("B-000001", generatedNumber);
+            }
+
+            // Geri alma sonrasındaki değeri yeni DbContext üzerinden kontrol ederiz.
+            await using var verificationContext = new ApplicationDbContext(options);
+            var counter = await verificationContext.CustomerNumberCounters
+                .SingleAsync(item => item.CustomerType == "Individual");
+
+            // Transaction geri alındığı için sayaç başlangıç değerinde kalmalıdır.
+            Assert.Equal(0, counter.LastNumber);
         }
 
         [Fact]
