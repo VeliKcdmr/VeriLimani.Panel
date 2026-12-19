@@ -13,6 +13,7 @@ on:
       - feature/phase4-data-integrity
       - feature/phase5-customer-pagination
       - feature/phase5-dashboard-live-data
+      - feature/phase6-automated-tests
 
 jobs:
   build:
@@ -37,6 +38,6 @@ jobs:
       - name: Build solution
         run: dotnet build VeriLimani.Panel.slnx --configuration Release --no-restore
 
-      # Test projesi eklendiğinde aynı iş akışında testleri çalıştırır.
+      # Test projesindeki otomatik test senaryolarını çalıştırır.
       - name: Run tests
         run: dotnet test VeriLimani.Panel.slnx --configuration Release --no-build
