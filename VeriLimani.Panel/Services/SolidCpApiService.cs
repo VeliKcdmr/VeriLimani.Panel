@@ -88,24 +88,33 @@ namespace VeriLimani.Panel.Services
             }
         }
 
-        // SolidCP Bridge üzerinden kullanıcı listesini getirir.
+        // SolidCP Bridge üzerinden API anahtarı doğrulanmış kullanıcı listesini getirir.
         public async Task<List<SolidCpUser>> GetUsersAsync()
         {
             try
             {
-                // Bridge adresini yapılandırmadan okuyoruz.
+                // Bridge adresini ve gizli API anahtarını güvenli yapılandırmadan okuyoruz.
                 var bridgeUrl = _configuration["SolidCP:BridgeUrl"];
+                var bridgeApiKey = _configuration["SolidCP:BridgeApiKey"];
+
                 if (string.IsNullOrWhiteSpace(bridgeUrl))
                     throw new InvalidOperationException("SolidCP Bridge adresi yapılandırılmamış.");
 
-                // Bridge API adresini oluşturup kullanıcı listesini istiyoruz.
+                // Anahtar yoksa kimlik doğrulamasız istek göndermeyiz.
+                if (string.IsNullOrWhiteSpace(bridgeApiKey))
+                    throw new InvalidOperationException("SolidCP Bridge API anahtarı yapılandırılmamış.");
+
+                // Bridge API adresini oluşturup gerekli kimlik doğrulama başlığını ekliyoruz.
                 var requestUrl = $"{bridgeUrl.TrimEnd('/')}/api/solidcp/users";
                 using var request = new HttpRequestMessage(HttpMethod.Get, requestUrl);
                 request.Headers.Accept.ParseAdd("application/json");
+                request.Headers.Add("X-Bridge-Api-Key", bridgeApiKey);
+
                 using var response = await _httpClient.SendAsync(request);
 
                 if (!response.IsSuccessStatusCode)
                 {
+                    // API anahtarını veya Bridge'in döndürdüğü gövdeyi loglamıyoruz.
                     _logger.LogWarning("SolidCP Bridge HTTP {StatusCode} koduyla yanıt verdi.", (int)response.StatusCode);
                     throw new InvalidOperationException("SolidCP kullanıcı listesi şu anda alınamıyor.");
                 }
