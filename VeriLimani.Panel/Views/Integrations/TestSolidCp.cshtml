@@ -1,0 +1,37 @@
+﻿@{
+    // Sayfanın başlığını belirler.
+    ViewData["Title"] = "SolidCP Bağlantı Testi";
+}
+
+<div class="container-fluid">
+    <h2 class="mb-4">SolidCP Bağlantı Testi</h2>
+
+    <div class="card">
+        <div class="card-body">
+
+            @* Bağlantı sonucuna göre başarı veya hata mesajı gösterir. *@
+            @if (ViewBag.Success == true)
+            {
+                <div class="alert alert-success">
+                    <strong>Bağlantı Başarılı!</strong>
+                    <p class="mb-0">@ViewBag.Message</p>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-danger">
+                    <strong>Bağlantı Başarısız!</strong>
+                    <p class="mb-0">@ViewBag.Message</p>
+                </div>
+            }
+
+            @* SolidCP bağlantı testini yeniden çalıştırır. *@
+            <a asp-controller="Integrations"
+               asp-action="TestSolidCp"
+               class="btn btn-primary">
+                Yeniden Test Et
+            </a>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,47 @@
+﻿@{
+    // Sayfanın tarayıcı sekmesinde görünecek başlığını belirler.
+    ViewData["Title"] = "ISPConfig Bağlantı Testi";
+}
+
+<div class="container-fluid">
+
+    @* Sayfa başlığı *@
+    <div class="mb-4">
+        <h2>ISPConfig Bağlantı Testi</h2>
+        <p class="text-muted">
+            Linux hosting altyapısının API bağlantı durumunu kontrol edin.
+        </p>
+    </div>
+
+    @* API bağlantı sonucunu gösterir *@
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            @if (ViewBag.Success == true)
+            {
+                @* Bağlantı başarılıysa yeşil bildirim gösterir *@
+                <div class="alert alert-success">
+                    <strong>Bağlantı Başarılı!</strong>
+                    <p class="mb-0">@ViewBag.Message</p>
+                </div>
+            }
+            else
+            {
+                @* Bağlantı başarısızsa kırmızı bildirim gösterir *@
+                <div class="alert alert-danger">
+                    <strong>Bağlantı Başarısız!</strong>
+                    <p class="mb-0">@ViewBag.Message</p>
+                </div>
+            }
+
+            @* API bağlantısını yeniden test etmek için buton *@
+            <a asp-controller="Integrations"
+               asp-action="TestIspConfig"
+               class="btn btn-primary">
+                Bağlantıyı Tekrar Test Et
+            </a>
+
+        </div>
+    </div>
+
+</div>

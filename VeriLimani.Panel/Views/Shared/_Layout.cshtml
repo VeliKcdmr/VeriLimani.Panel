@@ -102,8 +102,35 @@
             </footer>
         </main>
     </div>
+    @* Başarılı işlem bildirimi *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="vl-toast vl-toast-success" role="status">
+            <span class="vl-toast-icon">✓</span>
+            <span>@TempData["SuccessMessage"]</span>
+        </div>
+    }
+
+    @* Hata bildirimi *@
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="vl-toast vl-toast-error" role="alert">
+            <span class="vl-toast-icon">!</span>
+            <span>@TempData["ErrorMessage"]</span>
+        </div>
+    }
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Toast bildiriminin herhangi bir yerine tıklanınca kapatır
+        document.querySelectorAll(".vl-toast").forEach(function (toast) {
+            toast.addEventListener("click", function () {
+                toast.remove();
+            });
+        });
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

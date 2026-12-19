@@ -248,8 +248,6 @@ body {
     .topbar {
         padding: 0 15px;
     }
-
-
 }
 
 
@@ -510,3 +508,70 @@ body {
     }
 }
 
+/* Toast bildirimlerinin genel konumu ve tasarımı */
+.vl-toast {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    z-index: 9999;
+    min-width: 300px;
+    max-width: 420px;
+    padding: 16px 20px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.20);
+    animation: vlToastAnimation 5s ease forwards;
+    cursor: pointer;
+}
+
+/* Başarılı işlem bildirimi */
+.vl-toast-success {
+    background-color: #198754;
+}
+
+/* Hata bildirimi */
+.vl-toast-error {
+    background-color: #dc3545;
+}
+
+/* Bildirim simgesi */
+.vl-toast-icon {
+    width: 25px;
+    height: 25px;
+    min-width: 25px;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+/* Bildirimin görünme ve kaybolma animasyonu */
+@keyframes vlToastAnimation {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    10% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    80% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    100% {
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(20px);
+    }
+}

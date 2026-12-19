@@ -64,5 +64,13 @@ namespace VeriLimani.Panel.Models
 
         [ForeignKey(nameof(UserId))]
         public IdentityUser? User { get; set; }
+
+        // Müşteriyle eşleştirilen SolidCP kullanıcı bilgileri.
+        // Henüz eşleştirme yapılmadıysa bu alanlar boş kalır.
+        public int? SolidCpUserId { get; set; }
+
+        [MaxLength(100)]
+        public string? SolidCpUsername { get; set; }
+
     }
 }

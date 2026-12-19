@@ -1,0 +1,73 @@
+﻿@model List<VeriLimani.Panel.Models.SolidCpUser>
+
+@{
+    // Sayfa başlığını belirler.
+    ViewData["Title"] = "SolidCP Kullanıcıları";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>SolidCP Kullanıcıları</h2>
+            <p class="text-muted">SolidCP üzerinde kayıtlı kullanıcı hesapları.</p>
+        </div>
+
+        <a asp-controller="Integrations"
+           asp-action="SolidCpUsers"
+           class="btn btn-outline-primary">
+            Yenile
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+
+            @if (Model == null || !Model.Any())
+            {
+                // Kullanıcı bulunamadığında bilgilendirme gösterir.
+                <div class="alert alert-info">
+                    SolidCP üzerinde listelenecek kullanıcı bulunamadı.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Kullanıcı ID</th>
+                                <th>Kullanıcı Adı</th>
+                                <th>Ad</th>
+                                <th>Soyad</th>
+                                <th>E-posta</th>
+                                <th>Rol ID</th>
+                                <th>Durum ID</th>
+                                <th>Paket Sayısı</th>
+                                <th>Üst Kullanıcı</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model)
+                            {
+                                // Her SolidCP kullanıcısı için bir tablo satırı oluşturur.
+                                <tr>
+                                    <td>@user.UserId</td>
+                                    <td>@user.Username</td>
+                                    <td>@user.FirstName</td>
+                                    <td>@user.LastName</td>
+                                    <td>@user.Email</td>
+                                    <td>@user.RoleId</td>
+                                    <td>@user.StatusId</td>
+                                    <td>@user.PackagesNumber</td>
+                                    <td>@user.OwnerUsername</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

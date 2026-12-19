@@ -15,15 +15,45 @@
     </div>
 
     <div class="d-flex gap-2">
+
         <a asp-action="Edit"
            asp-route-id="@Model.Id"
            class="btn btn-primary">
-            <i class="bi bi-pencil-square"></i> Düzenle
+            Düzenle
         </a>
+
+        <form asp-action="ToggleStatus"
+              asp-route-id="@Model.Id"
+              method="post"
+              id="statusChangeForm">
+             
+
+            @Html.AntiForgeryToken()
+
+            @if (Model.IsActive)
+            {
+                <button type="button"
+                        class="btn btn-outline-danger"
+                        data-bs-toggle="modal"
+                        data-bs-target="#statusConfirmModal">
+                    Pasife Al
+                </button>
+            }
+            else
+            {
+                <button type="button"
+                        class="btn btn-outline-success"
+                        data-bs-toggle="modal"
+                        data-bs-target="#statusConfirmModal">
+                    Aktifleştir
+                </button>
+            }
+        </form>
 
         <a asp-action="Index" class="btn btn-outline-secondary">
             Listeye Dön
         </a>
+
     </div>
 </div>
 
@@ -121,5 +151,58 @@
             </div>
         }
 
+    </div>
+
+</div>
+@* Müşteri durum değiştirme onay penceresi *@
+<div class="modal fade" id="statusConfirmModal" tabindex="-1"
+     aria-labelledby="statusConfirmModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="statusConfirmModalLabel">
+                    Müşteri Durumunu Değiştir
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Kapat"></button>
+            </div>
+
+            <div class="modal-body">
+                @if (Model.IsActive)
+                {
+                    <p class="mb-0">
+                        <strong>@(Model.FirstName + " " + Model.LastName ?? Model.CompanyName)</strong>
+                        müşterisini pasife almak istediğinize emin misiniz?
+                    </p>
+                }
+                else
+                {
+                    <p class="mb-0">
+                        <strong>@(Model.FirstName + " " + Model.LastName ?? Model.CompanyName)</strong>
+                        müşterisini tekrar aktifleştirmek istediğinize emin misiniz?
+                    </p>
+                }
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+                    Vazgeç
+                </button>
+
+                <button type="submit"
+                        form="statusChangeForm"
+                        class="btn @(Model.IsActive ? "btn-danger" : "btn-success")">
+                    @(Model.IsActive ? "Pasife Al" : "Aktifleştir")
+                </button>
+            </div>
+
+        </div>
     </div>
 </div>

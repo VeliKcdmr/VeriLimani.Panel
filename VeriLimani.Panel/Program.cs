@@ -46,6 +46,10 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // Veritabanı bağlantı kontrol servisini kaydediyoruz
 builder.Services.AddScoped<DatabaseConnectionCheck>();
+// ISPConfig API servisini HttpClient ile sisteme kaydeder.
+builder.Services.AddHttpClient<IspConfigApiService>();
+// SolidCP servisini de HttpClient ile uygulamaya kaydeder.
+builder.Services.AddHttpClient<SolidCpApiService>();
 // Otomatik müşteri numarası üretim servisini kaydediyoruz
 builder.Services.AddScoped<CustomerNumberService>();
 // Başlangıç rollerini oluşturacak servisi kaydediyoruz

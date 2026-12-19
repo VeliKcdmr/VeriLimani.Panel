@@ -358,5 +358,31 @@ namespace VeriLimani.Panel.Controllers
             }
         }
 
+        // Müşterinin aktif veya pasif durumunu değiştirir
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleStatus(int id)
+        {
+            var customer = await _context.Customers
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (customer == null)
+            {
+                return NotFound();
+            }
+
+            // Müşterinin mevcut durumunu tersine çevirir
+            customer.IsActive = !customer.IsActive;
+
+            await _context.SaveChangesAsync();
+
+            // İşlem sonucunu kullanıcıya bildirir
+            TempData["SuccessMessage"] = customer.IsActive
+                ? "Müşteri başarıyla aktifleştirildi."
+                : "Müşteri başarıyla pasife alındı.";
+
+            return RedirectToAction(nameof(Details), new { id = customer.Id });
+        }
+
     }
 }
