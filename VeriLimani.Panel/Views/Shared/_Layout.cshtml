@@ -1,6 +1,15 @@
 ﻿@{
-    // Sayfa başlığı belirtilmemişse varsayılan başlığı kullan
+    // Sayfa başlığı belirtilmemişse varsayılan başlığı kullanır.
     var sayfaBasligi = ViewData["Title"] ?? "Yönetim Paneli";
+
+    // Menüde doğru bağlantıyı vurgulamak için geçerli controller adını alır.
+    var aktifController = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    // Kimlik adı null veya boş olduğunda Substring hatası oluşmasını önler.
+    var kullaniciAdi = User.Identity?.Name;
+    var avatarHarf = string.IsNullOrWhiteSpace(kullaniciAdi)
+        ? "Y"
+        : kullaniciAdi.Trim()[0].ToString().ToUpperInvariant();
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -32,14 +41,16 @@
             <div class="sidebar-section-title">ANA MENÜ</div>
 
             <nav class="sidebar-menu">
-                <a asp-controller="Home" asp-action="Index" class="menu-item active">
+                <a asp-controller="Home" asp-action="Index"
+                   class="menu-item @(aktifController == "Home" ? "active" : string.Empty)">
                     <span class="menu-icon">▦</span>
                     <span>Genel Bakış</span>
                 </a>
 
                 <div class="sidebar-section-title">YÖNETİM</div>
 
-                <a asp-controller="Customers" asp-action="Index" class="menu-item">
+                <a asp-controller="Customers" asp-action="Index"
+                   class="menu-item @(aktifController == "Customers" ? "active" : string.Empty)">
                     <span class="menu-icon">♙</span>
                     <span>Müşteriler</span>
                 </a>
@@ -55,7 +66,11 @@
 
                 <div class="sidebar-section-title">SİSTEM</div>
 
-                <a href="#" class="menu-item"><span class="menu-icon">⚙</span><span>Entegrasyonlar</span></a>
+                <a asp-controller="Integrations" asp-action="TestIspConfig"
+                   class="menu-item @(aktifController == "Integrations" ? "active" : string.Empty)">
+                    <span class="menu-icon">⚙</span>
+                    <span>Entegrasyonlar</span>
+                </a>
                 <a href="#" class="menu-item"><span class="menu-icon">⚙</span><span>Ayarlar</span></a>
             </nav>
 
@@ -76,12 +91,12 @@
 
                 <div class="topbar-right">
                     <div class="admin-avatar">
-                        @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "Y")
+                        @avatarHarf
                     </div>
 
                     <div class="admin-info">
-                        <strong>Yönetici</strong>
-                        <span>@User.Identity?.Name</span>
+                        <strong>@(User.IsInRole("Admin") ? "Yönetici" : "Kullanıcı")</strong>
+                        <span>@kullaniciAdi</span>
                     </div>
 
                     <form asp-controller="Account" asp-action="Logout" method="post">
@@ -123,7 +138,7 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        // Toast bildiriminin herhangi bir yerine tıklanınca kapatır
+        // Toast bildiriminin herhangi bir yerine tıklanınca kapatır.
         document.querySelectorAll(".vl-toast").forEach(function (toast) {
             toast.addEventListener("click", function () {
                 toast.remove();
