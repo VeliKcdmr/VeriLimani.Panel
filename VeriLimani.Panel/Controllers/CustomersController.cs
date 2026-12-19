@@ -1,4 +1,4 @@
-﻿
+using System.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -15,10 +15,20 @@ namespace VeriLimani.Panel.Controllers
     public class CustomersController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<IdentityUser> _userManager;
+        private readonly CustomerNumberService _numberService;
+        private readonly ILogger<CustomersController> _logger;
 
-        public CustomersController(ApplicationDbContext context)
+        public CustomersController(
+            ApplicationDbContext context,
+            UserManager<IdentityUser> userManager,
+            CustomerNumberService numberService,
+            ILogger<CustomersController> logger)
         {
             _context = context;
+            _userManager = userManager;
+            _numberService = numberService;
+            _logger = logger;
         }
 
         // Müşterileri listeler ve arama işlemini gerçekleştirir
@@ -48,19 +58,21 @@ namespace VeriLimani.Panel.Controllers
                 .ToListAsync();
 
             ViewData["Search"] = search;
-
             return View(customerList);
         }
 
-
-        // Yeni müşteri kayıt ekranını gösterir
+        // Yeni müşteri kayıt ekranını gösterir.
+        // Ülke varsayılanını model üzerinde belirlediğimiz için form tekrar açıldığında kullanıcının seçimi korunur.
         [HttpGet]
         public IActionResult Create()
         {
-            return View();
+            return View(new CustomerCreateViewModel
+            {
+                Country = "Türkiye"
+            });
         }
 
-        // Yeni müşteri ve kullanıcı hesabını oluşturur
+        // Yeni müşteri ve kullanıcı hesabını tek veritabanı işlemi içinde oluşturur.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CustomerCreateViewModel model)
@@ -100,62 +112,59 @@ namespace VeriLimani.Panel.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
-            // E-posta adresinin daha önce kullanılıp kullanılmadığını kontrol eder
-            var userManager = HttpContext.RequestServices
-                .GetRequiredService<UserManager<IdentityUser>>();
-
-            var existingUser = await userManager.FindByEmailAsync(model.Email);
+            // E-posta adresinin daha önce kullanılıp kullanılmadığını kontrol eder.
+            var existingUser = await _userManager.FindByEmailAsync(model.Email);
 
             if (existingUser != null)
             {
-                ModelState.AddModelError(nameof(model.Email),
-                    "Bu e-posta adresi zaten kullanılıyor.");
-
+                ModelState.AddModelError(nameof(model.Email), "Bu e-posta adresi zaten kullanılıyor.");
                 return View(model);
             }
 
-            // Yeni kullanıcı hesabını oluşturur
-            var user = new IdentityUser
-            {
-                UserName = model.Email,
-                Email = model.Email,
-                PhoneNumber = model.PhoneNumber,
-                EmailConfirmed = false
-            };
-
-            var userResult = await userManager.CreateAsync(user, model.Password);
-
-            if (!userResult.Succeeded)
-            {
-                foreach (var error in userResult.Errors)
-                    ModelState.AddModelError(string.Empty, error.Description);
-
-                return View(model);
-            }
-
-            // Kullanıcıya müşteri rolünü atar
-            var roleResult = await userManager.AddToRoleAsync(user, UserRoles.Customer);
-
-            if (!roleResult.Succeeded)
-            {
-                await userManager.DeleteAsync(user);
-
-                ModelState.AddModelError(string.Empty,
-                    "Müşteri rolü atanamadı. Kullanıcı hesabı oluşturulamadı.");
-
-                return View(model);
-            }
+            // Identity kullanıcısı, rolü, sayaç değeri ve müşteri kaydını atomik hale getiriyoruz.
+            // Serializable seviyesi eşzamanlı müşteri numarası üretiminde çakışmayı önler.
+            await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
             try
             {
-                // Otomatik müşteri numarası üretir
-                var numberService = HttpContext.RequestServices
-                    .GetRequiredService<CustomerNumberService>();
+                // Yeni kullanıcı hesabını oluşturur.
+                var user = new IdentityUser
+                {
+                    UserName = model.Email,
+                    Email = model.Email,
+                    PhoneNumber = model.PhoneNumber,
+                    EmailConfirmed = false
+                };
 
-                string customerNumber = await numberService.GenerateNumberAsync(
-                    model.CustomerType);
+                var userResult = await _userManager.CreateAsync(user, model.Password);
 
-                // Müşteri kaydını hazırlar
+                if (!userResult.Succeeded)
+                {
+                    await transaction.RollbackAsync();
+
+                    foreach (var error in userResult.Errors)
+                        ModelState.AddModelError(string.Empty, error.Description);
+
+                    return View(model);
+                }
+
+                // Kullanıcıya müşteri rolünü atar.
+                var roleResult = await _userManager.AddToRoleAsync(user, UserRoles.Customer);
+
+                if (!roleResult.Succeeded)
+                {
+                    await transaction.RollbackAsync();
+
+                    foreach (var error in roleResult.Errors)
+                        ModelState.AddModelError(string.Empty, error.Description);
+
+                    return View(model);
+                }
+
+                // Müşteri numarasını aynı veritabanı işlemi içinde üretir.
+                var customerNumber = await _numberService.GenerateNumberAsync(model.CustomerType);
+
+                // Müşteri kaydını hazırlar.
                 var customer = new Customer
                 {
                     CustomerNumber = customerNumber,
@@ -177,19 +186,21 @@ namespace VeriLimani.Panel.Controllers
                 _context.Customers.Add(customer);
                 await _context.SaveChangesAsync();
 
-                TempData["SuccessMessage"] =
-                    $"Müşteri başarıyla oluşturuldu. Müşteri numarası: {customerNumber}";
+                // Tüm kayıtlar başarılıysa tek seferde kalıcı hale getirir.
+                await transaction.CommitAsync();
 
+                TempData["SuccessMessage"] = $"Müşteri başarıyla oluşturuldu. Müşteri numarası: {customerNumber}";
                 return RedirectToAction(nameof(Index));
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                // Müşteri kaydı başarısız olursa kullanıcı hesabını da siler
-                await userManager.DeleteAsync(user);
+                // Hatanın teknik ayrıntısını sunucu loguna yazar.
+                _logger.LogError(exception, "Yeni müşteri oluşturulurken veritabanı işlemi başarısız oldu.");
 
-                ModelState.AddModelError(string.Empty,
-                    "Müşteri kaydı oluşturulurken bir hata meydana geldi.");
+                // İşlem tamamlanamadıysa kullanıcı, rol, sayaç ve müşteri kayıtlarını birlikte geri alır.
+                await transaction.RollbackAsync();
 
+                ModelState.AddModelError(string.Empty, "Müşteri kaydı oluşturulurken bir hata meydana geldi.");
                 return View(model);
             }
         }
@@ -203,9 +214,7 @@ namespace VeriLimani.Panel.Controllers
                 .FirstOrDefaultAsync(c => c.Id == id);
 
             if (customer == null)
-            {
                 return NotFound();
-            }
 
             return View(customer);
         }
@@ -219,9 +228,7 @@ namespace VeriLimani.Panel.Controllers
                 .FirstOrDefaultAsync(c => c.Id == id);
 
             if (customer == null)
-            {
                 return NotFound();
-            }
 
             var model = new CustomerEditViewModel
             {
@@ -252,14 +259,12 @@ namespace VeriLimani.Panel.Controllers
                 .FirstOrDefaultAsync(c => c.Id == model.Id);
 
             if (customer == null || customer.User == null)
-            {
                 return NotFound();
-            }
 
-            // Müşteri türünün değiştirilmesine izin vermiyoruz
+            // Müşteri türünün değiştirilmesine izin vermiyoruz.
             model.CustomerType = customer.CustomerType;
 
-            // Müşteri türüne göre zorunlu alanları kontrol ediyoruz
+            // Müşteri türüne göre zorunlu alanları kontrol ediyoruz.
             if (model.CustomerType == "Individual")
             {
                 ModelState.Remove(nameof(model.CompanyName));
@@ -288,21 +293,14 @@ namespace VeriLimani.Panel.Controllers
             }
 
             if (!ModelState.IsValid)
-            {
                 return View(model);
-            }
 
-            var userManager = HttpContext.RequestServices
-                .GetRequiredService<UserManager<IdentityUser>>();
-
-            // E-posta adresinin başka bir kullanıcı tarafından kullanılıp kullanılmadığını kontrol ediyoruz
-            var existingUser = await userManager.FindByEmailAsync(model.Email);
+            // E-posta adresinin başka bir kullanıcı tarafından kullanılıp kullanılmadığını kontrol eder.
+            var existingUser = await _userManager.FindByEmailAsync(model.Email);
 
             if (existingUser != null && existingUser.Id != customer.UserId)
             {
-                ModelState.AddModelError(nameof(model.Email),
-                    "Bu e-posta adresi başka bir kullanıcı tarafından kullanılıyor.");
-
+                ModelState.AddModelError(nameof(model.Email), "Bu e-posta adresi başka bir kullanıcı tarafından kullanılıyor.");
                 return View(model);
             }
 
@@ -310,26 +308,24 @@ namespace VeriLimani.Panel.Controllers
 
             try
             {
-                // Kullanıcı hesabının e-posta ve kullanıcı adı bilgilerini güncelliyoruz
+                // Kullanıcı hesabının e-posta ve kullanıcı adı bilgilerini güncelliyoruz.
                 customer.User.Email = model.Email;
                 customer.User.UserName = model.Email;
                 customer.User.PhoneNumber = model.PhoneNumber;
 
-                var userResult = await userManager.UpdateAsync(customer.User);
+                var userResult = await _userManager.UpdateAsync(customer.User);
 
                 if (!userResult.Succeeded)
                 {
                     await transaction.RollbackAsync();
 
                     foreach (var error in userResult.Errors)
-                    {
                         ModelState.AddModelError(string.Empty, error.Description);
-                    }
 
                     return View(model);
                 }
 
-                // Müşteri bilgilerini güncelliyoruz
+                // Müşteri bilgilerini güncelliyoruz.
                 customer.FirstName = model.CustomerType == "Individual" ? model.FirstName : null;
                 customer.LastName = model.CustomerType == "Individual" ? model.LastName : null;
                 customer.CompanyName = model.CustomerType == "Company" ? model.CompanyName : null;
@@ -344,16 +340,14 @@ namespace VeriLimani.Panel.Controllers
                 await transaction.CommitAsync();
 
                 TempData["SuccessMessage"] = "Müşteri bilgileri başarıyla güncellendi.";
-
                 return RedirectToAction(nameof(Details), new { id = customer.Id });
             }
-            catch
+            catch (Exception exception)
             {
+                _logger.LogError(exception, "Müşteri bilgileri güncellenirken hata oluştu.");
                 await transaction.RollbackAsync();
 
-                ModelState.AddModelError(string.Empty,
-                    "Müşteri bilgileri güncellenirken bir hata oluştu.");
-
+                ModelState.AddModelError(string.Empty, "Müşteri bilgileri güncellenirken bir hata oluştu.");
                 return View(model);
             }
         }
@@ -363,26 +357,21 @@ namespace VeriLimani.Panel.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleStatus(int id)
         {
-            var customer = await _context.Customers
-                .FirstOrDefaultAsync(c => c.Id == id);
+            var customer = await _context.Customers.FirstOrDefaultAsync(c => c.Id == id);
 
             if (customer == null)
-            {
                 return NotFound();
-            }
 
-            // Müşterinin mevcut durumunu tersine çevirir
+            // Müşterinin mevcut durumunu tersine çevirir.
             customer.IsActive = !customer.IsActive;
-
             await _context.SaveChangesAsync();
 
-            // İşlem sonucunu kullanıcıya bildirir
+            // İşlem sonucunu kullanıcıya bildirir.
             TempData["SuccessMessage"] = customer.IsActive
                 ? "Müşteri başarıyla aktifleştirildi."
                 : "Müşteri başarıyla pasife alındı.";
 
             return RedirectToAction(nameof(Details), new { id = customer.Id });
         }
-
     }
 }

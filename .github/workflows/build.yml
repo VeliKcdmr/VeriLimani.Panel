@@ -10,6 +10,7 @@ on:
       - feature/phase1-reliability
       - feature/phase2-identity-access
       - feature/phase3-integration-hardening
+      - feature/phase4-customer-integrity
 
 jobs:
   build:
