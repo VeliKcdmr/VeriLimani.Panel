@@ -1,5 +1,4 @@
 ﻿
-using System.Data;
 using Microsoft.EntityFrameworkCore;
 using VeriLimani.Panel.Data;
 
@@ -26,11 +25,8 @@ namespace VeriLimani.Panel.Services
                 _ => throw new ArgumentException("Geçersiz müşteri türü.")
             };
 
-            // Sayaç işlemlerinin aynı anda çakışmasını önlemek için
-            // Serializable işlem seviyesi kullanıyoruz
-            await using var transaction = await _context.Database
-                .BeginTransactionAsync(IsolationLevel.Serializable);
-
+            // Bu metot çağıran işlem tarafından açılmış veritabanı işlemi içinde çalışır.
+            // Böylece müşteri kaydı başarısız olursa sayaç artışı da geri alınır.
             // İlgili müşteri türünün sayacını buluyoruz
             var counter = await _context.CustomerNumberCounters
                 .FirstOrDefaultAsync(c => c.CustomerType == customerType);
@@ -47,9 +43,6 @@ namespace VeriLimani.Panel.Services
             counter.LastNumber++;
 
             await _context.SaveChangesAsync();
-
-            // İşlemi tamamlıyoruz
-            await transaction.CommitAsync();
 
             // B-000001 veya K-000001 formatında numara üretiyoruz
             return $"{prefix}-{counter.LastNumber:D6}";
