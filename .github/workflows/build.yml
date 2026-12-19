@@ -8,6 +8,7 @@ on:
     branches:
       - master
       - feature/phase1-reliability
+      - feature/phase2-identity-access
 
 jobs:
   build:
