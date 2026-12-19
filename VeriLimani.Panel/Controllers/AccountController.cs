@@ -86,12 +86,19 @@ namespace VeriLimani.Panel.Controllers
             }
 
             // Aktif hesaplar için standart Identity giriş akışını kullanıyoruz.
-            var result = await _signInManager.PasswordSignInAsync(
-                model.Email,
-                model.Password,
-                model.RememberMe,
-                lockoutOnFailure: true
-            );
+            var result = user == null
+                ? await _signInManager.PasswordSignInAsync(
+                    model.Email,
+                    model.Password,
+                    model.RememberMe,
+                    lockoutOnFailure: true
+                )
+                : await _signInManager.PasswordSignInAsync(
+                    user,
+                    model.Password,
+                    model.RememberMe,
+                    lockoutOnFailure: true
+                );
 
             if (result.Succeeded)
             {
