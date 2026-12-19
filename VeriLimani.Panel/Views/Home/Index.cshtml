@@ -1,4 +1,6 @@
-﻿@{
+@model VeriLimani.Panel.ViewModels.DashboardViewModel
+
+@{
     ViewData["Title"] = "Genel Bakış";
 }
 
@@ -13,129 +15,43 @@
     </div>
 </div>
 
-<!-- İstatistik kartları -->
+<!-- Müşteri istatistikleri veritabanından hesaplanır. -->
 <div class="dashboard-grid">
 
     <div class="stat-card">
         <div class="stat-icon blue">♙</div>
         <div class="stat-label">Toplam Müşteri</div>
-        <div class="stat-value">128</div>
-        <div class="stat-description">Kayıtlı müşteri</div>
+        <div class="stat-value">@Model.TotalCustomers</div>
+        <div class="stat-description">Veritabanındaki kayıtlı müşteri</div>
     </div>
 
     <div class="stat-card">
-        <div class="stat-icon green">▤</div>
-        <div class="stat-label">Hosting Hizmetleri</div>
-        <div class="stat-value">186</div>
-        <div class="stat-description">Aktif hizmet</div>
+        <div class="stat-icon green">✓</div>
+        <div class="stat-label">Aktif Müşteri</div>
+        <div class="stat-value">@Model.ActiveCustomers</div>
+        <div class="stat-description">Giriş yapmasına izin verilen hesap</div>
     </div>
 
     <div class="stat-card">
-        <div class="stat-icon purple">▣</div>
-        <div class="stat-label">Toplam Sunucu</div>
-        <div class="stat-value">6</div>
-        <div class="stat-description">Tanımlı sunucu</div>
+        <div class="stat-icon orange">⊘</div>
+        <div class="stat-label">Pasif Müşteri</div>
+        <div class="stat-value">@Model.InactiveCustomers</div>
+        <div class="stat-description">Girişi engellenen hesap</div>
     </div>
 
     <div class="stat-card">
-        <div class="stat-icon orange">◎</div>
-        <div class="stat-label">Domain Sayısı</div>
-        <div class="stat-value">214</div>
-        <div class="stat-description">Kayıtlı domain</div>
+        <div class="stat-icon purple">▦</div>
+        <div class="stat-label">Bu Ay Eklenen</div>
+        <div class="stat-value">@Model.CustomersThisMonth</div>
+        <div class="stat-description">İçinde bulunulan ayın yeni kayıtları</div>
     </div>
 
 </div>
 
-<!-- Alt bölüm -->
-<div class="dashboard-bottom">
-
-    <!-- Sunucu durumları -->
-    <div class="dashboard-panel">
-
-        <div class="panel-heading">
-            <div>
-                <h3>Sunucu Durumları</h3>
-                <p>Hosting altyapısı</p>
-            </div>
-            <span class="panel-badge">Örnek veri</span>
-        </div>
-
-        <div class="server-item">
-            <div class="server-info">
-                <span class="server-status online"></span>
-                <div>
-                    <strong>Linux Hosting</strong>
-                    <small>ISPConfig</small>
-                </div>
-            </div>
-            <span class="server-label online-text">Çalışıyor</span>
-        </div>
-
-        <div class="server-item">
-            <div class="server-info">
-                <span class="server-status online"></span>
-                <div>
-                    <strong>Windows Hosting</strong>
-                    <small>SolidCP</small>
-                </div>
-            </div>
-            <span class="server-label online-text">Çalışıyor</span>
-        </div>
-
-        <div class="server-item">
-            <div class="server-info">
-                <span class="server-status online"></span>
-                <div>
-                    <strong>Proxmox Cluster</strong>
-                    <small>3 Node</small>
-                </div>
-            </div>
-            <span class="server-label online-text">Tanımlı</span>
-        </div>
-
-    </div>
-
-    <!-- Sistem aktiviteleri -->
-    <div class="dashboard-panel">
-
-        <div class="panel-heading">
-            <div>
-                <h3>Son Aktiviteler</h3>
-                <p>Sistem hareketleri</p>
-            </div>
-        </div>
-
-        <div class="activity-item">
-            <div class="activity-icon blue">♙</div>
-            <div>
-                <strong>Müşteri yönetimi</strong>
-                <small>Aktivite alanı hazırlandı</small>
-            </div>
-        </div>
-
-        <div class="activity-item">
-            <div class="activity-icon green">▤</div>
-            <div>
-                <strong>Hosting yönetimi</strong>
-                <small>Modül alanı hazırlandı</small>
-            </div>
-        </div>
-
-        <div class="activity-item">
-            <div class="activity-icon purple">▣</div>
-            <div>
-                <strong>Sunucu yönetimi</strong>
-                <small>Modül alanı hazırlandı</small>
-            </div>
-        </div>
-
-    </div>
-
-</div>
-
-<!-- Bilgilendirme -->
+<!-- Entegrasyonlardan henüz canlı veri alınmadığını açıkça belirtiyoruz. -->
 <div class="dashboard-notice">
     <strong>Bilgilendirme:</strong>
-    Bu ekrandaki istatistikler geliştirme amacıyla kullanılan örnek verilerdir.
-    Gerçek sistem verileri henüz bağlanmamıştır.
+    Müşteri istatistikleri SQL Server veritabanından canlı olarak alınır.
+    Hosting hizmeti, sunucu ve domain sayıları henüz ISPConfig, SolidCP veya
+    Proxmox entegrasyonlarından çekilmediği için bu ekranda gösterilmemektedir.
 </div>
