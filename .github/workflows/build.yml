@@ -1,0 +1,37 @@
+name: Build and test
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+      - feature/phase1-reliability
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Depodaki kaynak kodunu GitHub Actions çalışma alanına alır.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Projenin hedeflediği .NET 11 SDK sürümünü kurar.
+      - name: Setup .NET 11
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      # NuGet bağımlılıklarını geri yükler.
+      - name: Restore dependencies
+        run: dotnet restore VeriLimani.Panel.slnx
+
+      # Çözümü Release yapılandırmasında derler.
+      - name: Build solution
+        run: dotnet build VeriLimani.Panel.slnx --configuration Release --no-restore
+
+      # Test projesi eklendiğinde aynı iş akışında testleri çalıştırır.
+      - name: Run tests
+        run: dotnet test VeriLimani.Panel.slnx --configuration Release --no-build
