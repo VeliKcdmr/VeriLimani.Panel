@@ -1,41 +1,42 @@
-
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeriLimani.Panel.Data;
+using VeriLimani.Panel.Infrastructure;
 using VeriLimani.Panel.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// MVC servislerini uygulamaya ekliyoruz
+// MVC servislerini uygulamaya ekliyoruz.
 builder.Services.AddControllersWithViews();
 
-// SQL Server veritabanı bağlantısını yapılandırıyoruz
+// SQL Server veritabanı bağlantısını yapılandırıyoruz.
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
     )
 );
 
-// ASP.NET Core Identity kullanıcı ve rol sistemini ekliyoruz
+// ASP.NET Core Identity kullanıcı ve rol sistemini ekliyoruz.
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 {
-    // Parola güvenlik kuralları
+    // Parola güvenlik kuralları.
     options.Password.RequiredLength = 8;
     options.Password.RequireDigit = true;
     options.Password.RequireUppercase = true;
     options.Password.RequireLowercase = true;
     options.Password.RequireNonAlphanumeric = false;
 
-    // E-posta adresinin benzersiz olmasını sağlıyoruz
+    // E-posta adresinin benzersiz olmasını sağlıyoruz.
     options.User.RequireUniqueEmail = true;
 
-    // Hesap kilitleme ayarları
+    // Hesap kilitleme ayarları.
     options.Lockout.MaxFailedAccessAttempts = 5;
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
-// Oturum açma ve yetki reddi yönlendirmelerini yapılandırıyoruz
+
+// Oturum açma ve yetki reddi yönlendirmelerini yapılandırıyoruz.
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
@@ -44,58 +45,47 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
-// Veritabanı bağlantı kontrol servisini kaydediyoruz
+// Veritabanı ve entegrasyon servislerini kaydediyoruz.
 builder.Services.AddScoped<DatabaseConnectionCheck>();
-// ISPConfig API servisini HttpClient ile sisteme kaydeder.
 builder.Services.AddHttpClient<IspConfigApiService>();
-// SolidCP servisini de HttpClient ile uygulamaya kaydeder.
 builder.Services.AddHttpClient<SolidCpApiService>();
-// Otomatik müşteri numarası üretim servisini kaydediyoruz
 builder.Services.AddScoped<CustomerNumberService>();
-// Başlangıç rollerini oluşturacak servisi kaydediyoruz
+
+// Başlangıç rollerini ve ilk yönetici hesabını hazırlayan servisleri kaydediyoruz.
 builder.Services.AddScoped<RoleInitializer>();
-// İlk yönetici hesabını oluşturacak servisi kaydediyoruz
 builder.Services.AddScoped<AdminInitializer>();
 
-// Uygulamayı oluşturuyoruz
+// Yönetici ve rol hazırlığını uygulama gerçekten başladığında çalıştırıyoruz.
+// Böylece EF Core migration araçları tasarım zamanında veritabanına erişmeye çalışmaz.
+builder.Services.AddHostedService<AdminBootstrapHostedService>();
+
 var app = builder.Build();
-// Geliştirme ortamında ilk yönetici hesabını oluşturuyoruz
-if (app.Environment.IsDevelopment())
-{
-    using (var scope = app.Services.CreateScope())
-    {
-        var adminInitializer = scope.ServiceProvider
-            .GetRequiredService<AdminInitializer>();
 
-        await adminInitializer.InitializeAsync();
-    }
-}
-
-// HTTP isteklerinin işlenmesi için gerekli ayarlar
+// HTTP isteklerinin işlenmesi için gerekli ayarlar.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
-// Statik dosyaları sunuyoruz
+// Statik dosyaları sunuyoruz.
 app.UseStaticFiles();
 
-// HTTPS yönlendirmesi
+// HTTPS yönlendirmesi.
 app.UseHttpsRedirection();
 
-// İstek yönlendirmesi
+// İstek yönlendirmesi.
 app.UseRouting();
 
-// Kimlik doğrulama ve yetkilendirme
+// Kimlik doğrulama ve yetkilendirme.
 app.UseAuthentication();
 app.UseAuthorization();
 
-// MVC varsayılan yönlendirme ayarı
+// MVC varsayılan yönlendirme ayarı.
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}"
 );
 
-// Uygulamayı başlatıyoruz
+// Uygulamayı başlatıyoruz.
 app.Run();
