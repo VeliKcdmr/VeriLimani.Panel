@@ -27,16 +27,24 @@ namespace VeriLimani.Panel.Controllers
         }
 
         // Müşterileri listeler ve arama işlemini gerçekleştirir
-        public async Task<IActionResult> Index(string? search)
+        public async Task<IActionResult> Index(string? search, int page = 1)
         {
+            // Her sayfada gösterilecek müşteri sayısını sabit tutuyoruz.
+            const int pageSize = 10;
+
+            // Geçersiz veya çok büyük sayfa numaralarının sorguyu bozmasını önlüyoruz.
+            page = Math.Max(page, 1);
+
             var customers = _context.Customers
                 .AsNoTracking()
                 .Include(c => c.User)
                 .AsQueryable();
 
-            // Arama alanı doluysa müşteri kayıtlarını filtreler
+            // Arama alanı doluysa önce sonuçları filtreliyoruz.
             if (!string.IsNullOrWhiteSpace(search))
             {
+                search = search.Trim();
+
                 customers = customers.Where(c =>
                     c.CustomerNumber.Contains(search) ||
                     (c.FirstName != null && c.FirstName.Contains(search)) ||
@@ -47,14 +55,32 @@ namespace VeriLimani.Panel.Controllers
                 );
             }
 
-            // En yeni müşterileri önce gösterir
+            // Sayfalama öncesinde filtrelenmiş toplam kayıt sayısını alıyoruz.
+            int totalCount = await customers.CountAsync();
+
+            // İstenen sayfa aralığın dışındaysa son geçerli sayfaya yönlendiriyoruz.
+            int totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+            page = totalPages == 0 ? 1 : Math.Min(page, totalPages);
+
+            // Yalnızca seçilen sayfaya ait kayıtları veritabanından çekiyoruz.
             var customerList = await customers
                 .OrderByDescending(c => c.CreatedAt)
+                .ThenByDescending(c => c.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
 
-            ViewData["Search"] = search;
+            // Görünümün ihtiyaç duyduğu sayfalama bilgilerini hazırlıyoruz.
+            var viewModel = new CustomerListViewModel
+            {
+                Customers = customerList,
+                Search = search,
+                PageNumber = page,
+                PageSize = pageSize,
+                TotalCount = totalCount
+            };
 
-            return View(customerList);
+            return View(viewModel);
         }
 
 

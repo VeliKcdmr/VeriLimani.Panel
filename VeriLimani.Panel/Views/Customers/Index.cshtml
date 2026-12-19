@@ -1,4 +1,4 @@
-﻿@model List<VeriLimani.Panel.Models.Customer>
+﻿@model VeriLimani.Panel.ViewModels.CustomerListViewModel
 
 @{
     ViewData["Title"] = "Müşteri Yönetimi";
@@ -24,7 +24,7 @@
             <div class="col-md-6">
                 <input type="text"
                        name="search"
-                       value="@ViewData["Search"]"
+                       value="@Model.Search"
                        class="form-control"
                        placeholder="Müşteri no, ad, şirket veya e-posta ara..." />
             </div>
@@ -59,7 +59,7 @@
                 </thead>
 
                 <tbody>
-                    @if (Model.Count == 0)
+                    @if (Model.Customers.Count == 0)
                     {
                         <tr>
                             <td colspan="8" class="text-center py-4 text-muted">
@@ -69,7 +69,7 @@
                     }
                     else
                     {
-                        @foreach (var customer in Model)
+                        @foreach (var customer in Model.Customers)
                         {
                             <tr>
                                 <td>
@@ -129,8 +129,41 @@
         </div>
 
         <div class="text-muted small">
-            Toplam müşteri: <strong>@Model.Count</strong>
+            Toplam müşteri: <strong>@Model.TotalCount</strong>
         </div>
+
+        @* Sayfa bağlantılarını arama terimini koruyarak oluşturuyoruz. *@
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Müşteri sayfaları" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(Model.PageNumber <= 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-page="@(Model.PageNumber - 1)">Önceki</a>
+                    </li>
+
+                    @for (int pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                    {
+                        <li class="page-item @(pageNumber == Model.PageNumber ? "active" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-search="@Model.Search"
+                               asp-route-page="@pageNumber">@pageNumber</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(Model.PageNumber >= Model.TotalPages ? "disabled" : "")">
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-page="@(Model.PageNumber + 1)">Sonraki</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+
 
     </div>
 </div>
