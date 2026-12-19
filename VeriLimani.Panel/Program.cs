@@ -40,7 +40,10 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
-    options.AccessDeniedPath = "/Account/Login";
+
+    // Giriş yapmış ancak ilgili role sahip olmayan kullanıcıyı ayrı sayfaya yönlendiriyoruz.
+    options.AccessDeniedPath = "/Account/AccessDenied";
+
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = true;
 });
