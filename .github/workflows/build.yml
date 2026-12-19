@@ -9,6 +9,7 @@ on:
       - master
       - feature/phase1-reliability
       - feature/phase2-identity-access
+      - feature/phase3-integration-hardening
 
 jobs:
   build:

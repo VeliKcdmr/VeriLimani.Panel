@@ -1,6 +1,6 @@
-﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VeriLimani.Panel.Models;
 using VeriLimani.Panel.Services;
 
 namespace VeriLimani.Panel.Controllers
@@ -11,25 +11,25 @@ namespace VeriLimani.Panel.Controllers
     {
         private readonly IspConfigApiService _ispConfigService;
         private readonly SolidCpApiService _solidCpApiService;
+        private readonly ILogger<IntegrationsController> _logger;
 
-        // ISPConfig ve SolidCP servislerini controller içerisine alır.
         public IntegrationsController(
             IspConfigApiService ispConfigService,
-            SolidCpApiService solidCpApiService)
+            SolidCpApiService solidCpApiService,
+            ILogger<IntegrationsController> logger)
         {
             _ispConfigService = ispConfigService;
             _solidCpApiService = solidCpApiService;
+            _logger = logger;
         }
 
         // ISPConfig bağlantı testini gerçekleştirir.
+        [HttpGet]
         public async Task<IActionResult> TestIspConfig()
         {
             var result = await _ispConfigService.TestConnectionAsync();
-
-            // Bağlantı sonucunu ekrana gönderir.
             ViewBag.Success = result.Success;
             ViewBag.Message = result.Message;
-
             return View();
         }
 
@@ -38,11 +38,8 @@ namespace VeriLimani.Panel.Controllers
         public async Task<IActionResult> TestSolidCp()
         {
             var result = await _solidCpApiService.TestConnectionAsync();
-
-            // Bağlantı sonucunu ekrana gönderir.
             ViewBag.Success = result.Success;
             ViewBag.Message = result.Message;
-
             return View();
         }
 
@@ -50,11 +47,20 @@ namespace VeriLimani.Panel.Controllers
         [HttpGet]
         public async Task<IActionResult> SolidCpUsers()
         {
-            // Bridge servisi üzerinden SolidCP kullanıcılarını getirir.
-            var users = await _solidCpApiService.GetUsersAsync();
+            try
+            {
+                var users = await _solidCpApiService.GetUsersAsync();
+                return View(users);
+            }
+            catch (Exception exception)
+            {
+                // Teknik ayrıntıyı yalnızca sunucu loguna yazıyoruz.
+                _logger.LogError(exception, "SolidCP kullanıcı listesi sayfası yüklenemedi.");
 
-            // Kullanıcı listesini ilgili Razor görünümüne gönderir.
-            return View(users);
+                // Kullanıcıya servis iç hata ayrıntılarını göstermiyoruz.
+                ViewBag.ErrorMessage = "SolidCP kullanıcı listesi şu anda alınamıyor.";
+                return View(new List<SolidCpUser>());
+            }
         }
     }
 }

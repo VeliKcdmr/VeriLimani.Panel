@@ -50,8 +50,16 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // Veritabanı ve entegrasyon servislerini kaydediyoruz.
 builder.Services.AddScoped<DatabaseConnectionCheck>();
-builder.Services.AddHttpClient<IspConfigApiService>();
-builder.Services.AddHttpClient<SolidCpApiService>();
+// ISPConfig isteklerinin sonsuza kadar beklememesi için zaman aşımı belirliyoruz.
+builder.Services.AddHttpClient<IspConfigApiService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(20);
+});
+// SolidCP isteklerinin sonsuza kadar beklememesi için zaman aşımı belirliyoruz.
+builder.Services.AddHttpClient<SolidCpApiService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(20);
+});
 builder.Services.AddScoped<CustomerNumberService>();
 
 // Başlangıç rollerini ve ilk yönetici hesabını hazırlayan servisleri kaydediyoruz.
