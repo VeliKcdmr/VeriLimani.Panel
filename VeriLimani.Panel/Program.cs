@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeriLimani.Panel.Data;
+using VeriLimani.Panel.Infrastructure;
 using VeriLimani.Panel.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -50,33 +51,15 @@ builder.Services.AddHttpClient<IspConfigApiService>();
 builder.Services.AddHttpClient<SolidCpApiService>();
 builder.Services.AddScoped<CustomerNumberService>();
 
-// Başlangıç rollerini ve ilk yönetici hesabını hazırlayan servisi kaydediyoruz.
+// Başlangıç rollerini ve ilk yönetici hesabını hazırlayan servisleri kaydediyoruz.
 builder.Services.AddScoped<RoleInitializer>();
 builder.Services.AddScoped<AdminInitializer>();
 
+// Yönetici ve rol hazırlığını uygulama gerçekten başladığında çalıştırıyoruz.
+// Böylece EF Core migration araçları tasarım zamanında veritabanına erişmeye çalışmaz.
+builder.Services.AddHostedService<AdminBootstrapHostedService>();
+
 var app = builder.Build();
-
-// Her ortamda rollerin ve yapılandırılmış ilk yönetici hesabının hazır olmasını sağlıyoruz.
-// Veritabanı migration'ları dağıtım sırasında önceden uygulanmış olmalıdır.
-try
-{
-    using var scope = app.Services.CreateScope();
-
-    var adminInitializer = scope.ServiceProvider
-        .GetRequiredService<AdminInitializer>();
-
-    await adminInitializer.InitializeAsync();
-}
-catch (Exception exception)
-{
-    // Başlangıç hatasını sunucu günlüklerine yazıyoruz; yapılandırma değerlerini yazdırmıyoruz.
-    app.Logger.LogCritical(
-        exception,
-        "Uygulama başlangıç hazırlığı tamamlanamadı. Veritabanı migration'larını ve AdminAccount yapılandırmasını kontrol edin."
-    );
-
-    throw;
-}
 
 // HTTP isteklerinin işlenmesi için gerekli ayarlar.
 if (!app.Environment.IsDevelopment())
